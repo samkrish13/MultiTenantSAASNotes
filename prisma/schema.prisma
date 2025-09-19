@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id     Int     @id @default(autoincrement())
+  name   String
+  slug   String  @unique
+  plan   String  @default("FREE")
+  users  User[]
+  notes  Note[]
+}
+
+model User {
+  id           Int     @id @default(autoincrement())
+  email        String  @unique
+  name         String?
+  passwordHash String
+  role         String  @default("MEMBER")
+  tenantId     Int
+  tenant       Tenant  @relation(fields: [tenantId], references: [id])
+  notes        Note[]  @relation("UserNotes")
+}
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  tenantId  Int
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  authorId  Int
+  author    User     @relation("UserNotes", fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
